@@ -1,4 +1,4 @@
-// Interactive HTML5 Canvas Visualizers for MA1101 Calculus I
+// Interactive HTML5 Canvas Visualizers for MA1101 Calculus I (Bilingual EN / ID)
 // 1. Riemann Sum & Numerical Integration Playground (Ch. 4.2 & 4.6)
 // 2. Disk/Washer vs. Cylindrical Shell Slicing Explorer (Ch. 5.2 & 5.3)
 // 3. Newton's Law of Cooling / Exponential Curve Explorer (Ch. 6.5)
@@ -40,7 +40,6 @@ function drawGridAndAxes(ctx, w, h, pad, xMin, xMax, yMin, yMax, c) {
   ctx.fillStyle = c.bg;
   ctx.fillRect(0, 0, w, h);
 
-  // Grid lines
   ctx.strokeStyle = c.grid;
   ctx.lineWidth = 1;
   const xStep = (xMax - xMin) / 6;
@@ -71,7 +70,6 @@ function drawGridAndAxes(ctx, w, h, pad, xMin, xMax, yMin, yMax, c) {
     ctx.fillText(yv.toFixed(1).replace(/\.0$/, ''), pad.l - 8, py + 4);
   }
 
-  // Primary axes
   ctx.strokeStyle = c.axis;
   ctx.lineWidth = 1.5;
   if (yMin <= 0 && yMax >= 0) {
@@ -95,102 +93,102 @@ function drawGridAndAxes(ctx, w, h, pad, xMin, xMax, yMin, yMax, c) {
 // ============================================================================
 // 1. RIEMANN SUM & NUMERICAL INTEGRATION PLAYGROUND (Ch. 4.2 & 4.6)
 // ============================================================================
-const RIEMANN_FUNCS = {
-  inv: {
-    label: 'f(x) = 1/x on [1, 3]',
-    f: (x) => 1 / x,
-    a: 1,
-    b: 3,
-    yMin: 0,
-    yMax: 1.25,
-    exact: Math.log(3),
-    exactTex: '\\ln 3'
-  },
-  quad: {
-    label: 'f(x) = x² + 1 on [0, 2]',
-    f: (x) => x * x + 1,
-    a: 0,
-    b: 2,
-    yMin: 0,
-    yMax: 5.6,
-    exact: 14 / 3,
-    exactTex: '\\frac{14}{3}'
-  },
-  sine: {
-    label: 'f(x) = sin(x) + 1.2 on [0, π]',
-    f: (x) => Math.sin(x) + 1.2,
-    a: 0,
-    b: Math.PI,
-    yMin: 0,
-    yMax: 2.6,
-    exact: 2 + 1.2 * Math.PI,
-    exactTex: '2 + 1.2\\pi'
-  },
-  parabola: {
-    label: 'f(x) = 4 − x² on [−1, 2]',
-    f: (x) => 4 - x * x,
-    a: -1,
-    b: 2,
-    yMin: 0,
-    yMax: 4.6,
-    exact: 9,
-    exactTex: '9'
-  }
-};
+function getRiemannFuncs(onWord) {
+  return {
+    inv: {
+      label: `f(x) = 1/x ${onWord} [1, 3]`,
+      f: (x) => 1 / x,
+      a: 1,
+      b: 3,
+      yMin: 0,
+      yMax: 1.25,
+      exact: Math.log(3)
+    },
+    quad: {
+      label: `f(x) = x² + 1 ${onWord} [0, 2]`,
+      f: (x) => x * x + 1,
+      a: 0,
+      b: 2,
+      yMin: 0,
+      yMax: 5.6,
+      exact: 14 / 3
+    },
+    sine: {
+      label: `f(x) = sin(x) + 1.2 ${onWord} [0, π]`,
+      f: (x) => Math.sin(x) + 1.2,
+      a: 0,
+      b: Math.PI,
+      yMin: 0,
+      yMax: 2.6,
+      exact: 2 + 1.2 * Math.PI
+    },
+    parabola: {
+      label: `f(x) = 4 − x² ${onWord} [−1, 2]`,
+      f: (x) => 4 - x * x,
+      a: -1,
+      b: 2,
+      yMin: 0,
+      yMax: 4.6,
+      exact: 9
+    }
+  };
+}
 
-export function mountRiemannVisualizer(container, renderMath) {
+export function mountRiemannVisualizer(container, renderMath, v) {
+  const funcs = getRiemannFuncs(v.fnOn);
+
   container.innerHTML = `
     <div class="visualizer-card" data-viz="riemann">
       <div class="viz-header">
         <h3>
-          <span class="badge badge-indigo">Interactive Canvas</span>
-          Riemann Sum &amp; Numerical Integration Playground
+          <span class="badge badge-indigo">${v.interactiveCanvas}</span>
+          ${v.riemannTitle}
         </h3>
-        <span class="muted mono" style="font-size:0.76rem">Ch. 4.2 &amp; 4.6</span>
+        <span class="muted mono" style="font-size:0.76rem">${v.riemannRef}</span>
       </div>
 
       <div class="viz-controls">
         <div class="control-group">
-          <label for="rv-fn">Test Function</label>
+          <label for="rv-fn">${v.testFunc}</label>
           <select id="rv-fn">
-            ${Object.entries(RIEMANN_FUNCS).map(([k, v]) => `<option value="${k}">${v.label}</option>`).join('')}
+            ${Object.entries(funcs).map(([k, val]) => `<option value="${k}">${val.label}</option>`).join('')}
           </select>
         </div>
         <div class="control-group">
-          <label for="rv-method">Approximation Rule</label>
+          <label for="rv-method">${v.approxRule}</label>
           <select id="rv-method">
-            <option value="left">Left Riemann Sum (Lₙ)</option>
-            <option value="right">Right Riemann Sum (Rₙ)</option>
-            <option value="midpoint">Midpoint Rule (Mₙ)</option>
-            <option value="trapezoid" selected>Trapezoidal Rule (Tₙ)</option>
-            <option value="simpson">Simpson's Rule (Sₙ, even n)</option>
+            <option value="left">${v.ruleLeft}</option>
+            <option value="right">${v.ruleRight}</option>
+            <option value="midpoint">${v.ruleMidpoint}</option>
+            <option value="trapezoid" selected>${v.ruleTrapezoid}</option>
+            <option value="simpson">${v.ruleSimpson}</option>
           </select>
         </div>
         <div class="control-group">
-          <label for="rv-n"><span>Subintervals $n$</span> <span id="rv-n-val" class="mono">6</span></label>
+          <label for="rv-n"><span>${v.subintervals}</span> <span id="rv-n-val" class="mono">6</span></label>
           <input type="range" id="rv-n" min="2" max="30" step="2" value="6">
         </div>
       </div>
 
       <div class="viz-canvas-wrap">
-        <canvas class="viz-canvas" aria-label="Interactive Riemann sum and numerical integration graph"></canvas>
+        <canvas class="viz-canvas" aria-label="${v.riemannTitle}"></canvas>
       </div>
 
       <div class="viz-readout-grid">
         <div class="viz-stat">
-          <div class="viz-stat-label">Approximation</div>
+          <div class="viz-stat-label">${v.approxVal}</div>
           <div class="viz-stat-val" id="rv-approx" style="color:var(--indigo-text)">—</div>
         </div>
         <div class="viz-stat">
-          <div class="viz-stat-label">Exact Integral</div>
+          <div class="viz-stat-label">${v.exactVal}</div>
           <div class="viz-stat-val" id="rv-exact" style="color:var(--emerald-text)">—</div>
         </div>
         <div class="viz-stat">
-          <div class="viz-stat-label">Absolute Error</div>
+          <div class="viz-stat-label">${v.absErr}</div>
           <div class="viz-stat-val" id="rv-err" style="color:var(--amber-text)">—</div>
         </div>
         <div class="viz-stat">
-          <div class="viz-stat-label">Step Width h</div>
+          <div class="viz-stat-label">${v.stepWidth}</div>
           <div class="viz-stat-val" id="rv-h">—</div>
         </div>
       </div>
@@ -208,7 +206,7 @@ export function mountRiemannVisualizer(container, renderMath) {
   const canvas = container.querySelector('canvas');
 
   function draw() {
-    const cfg = RIEMANN_FUNCS[fnSel.value];
+    const cfg = funcs[fnSel.value];
     const method = methodSel.value;
     let n = parseInt(nSlider.value, 10);
     if (method === 'simpson' && n % 2 !== 0) {
@@ -232,7 +230,6 @@ export function mountRiemannVisualizer(container, renderMath) {
     const pad = { l: 46, r: 22, t: 20, b: 34 };
     const { toX, toY } = drawGridAndAxes(ctx, w, height, pad, xMin, xMax, yMin, yMax, c);
 
-    // Compute approximation & draw shaded shapes
     let approx = 0;
     const y0 = toY(0);
 
@@ -256,7 +253,6 @@ export function mountRiemannVisualizer(container, renderMath) {
         ctx.fill();
         ctx.stroke();
 
-        // Highlight sample dot
         ctx.fillStyle = c.amber;
         ctx.beginPath();
         ctx.arc(toX(xs), py, 3, 0, Math.PI * 2);
@@ -281,7 +277,6 @@ export function mountRiemannVisualizer(container, renderMath) {
         ctx.stroke();
       }
     } else if (method === 'simpson') {
-      // Fit Lagrange quadratic on each pair [x_{2k}, x_{2k+1}, x_{2k+2}]
       for (let k = 0; k < n; k += 2) {
         const x0 = a + k * h;
         const x1 = x0 + h;
@@ -312,7 +307,6 @@ export function mountRiemannVisualizer(container, renderMath) {
       }
     }
 
-    // Draw exact smooth curve f(x) on top
     ctx.strokeStyle = c.emerald;
     ctx.lineWidth = 2.6;
     ctx.beginPath();
@@ -326,7 +320,6 @@ export function mountRiemannVisualizer(container, renderMath) {
     }
     ctx.stroke();
 
-    // Update readouts
     const absErr = Math.abs(approx - exact);
     approxEl.textContent = approx.toFixed(6);
     exactEl.textContent = exact.toFixed(6);
@@ -346,55 +339,55 @@ export function mountRiemannVisualizer(container, renderMath) {
 // ============================================================================
 // 2. DISK/WASHER VS. CYLINDRICAL SHELL SLICING EXPLORER (Ch. 5.2 & 5.3)
 // ============================================================================
-export function mountVolumeVisualizer(container, renderMath) {
+export function mountVolumeVisualizer(container, renderMath, v) {
   container.innerHTML = `
     <div class="visualizer-card" data-viz="volume">
       <div class="viz-header">
         <h3>
-          <span class="badge badge-cyan">Interactive Canvas</span>
-          Disk/Washer vs. Cylindrical Shell Slicing Explorer
+          <span class="badge badge-cyan">${v.interactiveCanvas}</span>
+          ${v.volTitle}
         </h3>
-        <span class="muted mono" style="font-size:0.76rem">Region: y = √x &amp; y = x² on [0, 1]</span>
+        <span class="muted mono" style="font-size:0.76rem">${v.volRegion}</span>
       </div>
 
       <div class="viz-controls">
         <div class="control-group">
-          <label for="vv-slice">Representative Slice</label>
+          <label for="vv-slice">${v.repSlice}</label>
           <select id="vv-slice">
-            <option value="dx" selected>Vertical Strip (dx)</option>
-            <option value="dy">Horizontal Strip (dy)</option>
+            <option value="dx" selected>${v.sliceDx}</option>
+            <option value="dy">${v.sliceDy}</option>
           </select>
         </div>
         <div class="control-group">
-          <label for="vv-axis">Axis of Revolution</label>
+          <label for="vv-axis">${v.axisRev}</label>
           <select id="vv-axis">
-            <option value="y=0">x-axis (y = 0)</option>
-            <option value="x=0">y-axis (x = 0)</option>
-            <option value="y=-0.5">Shifted Horizontal (y = −0.5)</option>
-            <option value="x=1.5">Shifted Vertical (x = 1.5)</option>
+            <option value="y=0">${v.axisX}</option>
+            <option value="x=0">${v.axisY}</option>
+            <option value="y=-0.5">${v.axisYShift}</option>
+            <option value="x=1.5">${v.axisXShift}</option>
           </select>
         </div>
         <div class="control-group">
-          <label for="vv-pos"><span>Strip Position</span> <span id="vv-pos-val" class="mono">0.50</span></label>
+          <label for="vv-pos"><span>${v.stripPos}</span> <span id="vv-pos-val" class="mono">0.50</span></label>
           <input type="range" id="vv-pos" min="0.12" max="0.88" step="0.02" value="0.50">
         </div>
       </div>
 
       <div class="viz-canvas-wrap">
-        <canvas class="viz-canvas" aria-label="Interactive Washer vs Shell slicing diagram"></canvas>
+        <canvas class="viz-canvas" aria-label="${v.volTitle}"></canvas>
       </div>
 
       <div class="viz-readout-grid">
         <div class="viz-stat">
-          <div class="viz-stat-label">Resulting Method</div>
+          <div class="viz-stat-label">${v.resultingMethod}</div>
           <div class="viz-stat-val" id="vv-method" style="color:var(--cyan-text)">—</div>
         </div>
         <div class="viz-stat">
-          <div class="viz-stat-label">Slice vs. Axis</div>
+          <div class="viz-stat-label">${v.sliceVsAxis}</div>
           <div class="viz-stat-val" id="vv-rel">—</div>
         </div>
         <div class="viz-stat">
-          <div class="viz-stat-label">Exact Volume</div>
+          <div class="viz-stat-label">${v.exactVol}</div>
           <div class="viz-stat-val" id="vv-vol" style="color:var(--emerald-text)">—</div>
         </div>
       </div>
@@ -415,50 +408,50 @@ export function mountVolumeVisualizer(container, renderMath) {
 
   const META = {
     'dx|y=0': {
-      method: 'Washer Method',
-      rel: 'Perpendicular (⊥)',
+      method: v.mWasher,
+      rel: v.relPerp,
       vol: '3π/10 ≈ 0.9425',
       tex: '$$V = \\pi\\int_0^1 \\Big[(\\sqrt{x})^2 - (x^2)^2\\Big]\\,dx = \\frac{3\\pi}{10}$$'
     },
     'dy|y=0': {
-      method: 'Cylindrical Shells',
-      rel: 'Parallel (∥)',
+      method: v.mShell,
+      rel: v.relPar,
       vol: '3π/10 ≈ 0.9425',
       tex: '$$V = 2\\pi\\int_0^1 y\\,(\\sqrt{y} - y^2)\\,dy = \\frac{3\\pi}{10}$$'
     },
     'dx|x=0': {
-      method: 'Cylindrical Shells',
-      rel: 'Parallel (∥)',
+      method: v.mShell,
+      rel: v.relPar,
       vol: '3π/10 ≈ 0.9425',
       tex: '$$V = 2\\pi\\int_0^1 x\\,(\\sqrt{x} - x^2)\\,dx = \\frac{3\\pi}{10}$$'
     },
     'dy|x=0': {
-      method: 'Washer Method',
-      rel: 'Perpendicular (⊥)',
+      method: v.mWasher,
+      rel: v.relPerp,
       vol: '3π/10 ≈ 0.9425',
       tex: '$$V = \\pi\\int_0^1 \\Big[(\\sqrt{y})^2 - (y^2)^2\\Big]\\,dy = \\frac{3\\pi}{10}$$'
     },
     'dx|y=-0.5': {
-      method: 'Washer (Shifted)',
-      rel: 'Perpendicular (⊥)',
+      method: v.mWasherShift,
+      rel: v.relPerp,
       vol: '19π/30 ≈ 1.9897',
       tex: '$$V = \\pi\\int_0^1 \\Big[(\\sqrt{x} + 0.5)^2 - (x^2 + 0.5)^2\\Big]\\,dx = \\frac{19\\pi}{30}$$'
     },
     'dy|y=-0.5': {
-      method: 'Shells (Shifted)',
-      rel: 'Parallel (∥)',
+      method: v.mShellShift,
+      rel: v.relPar,
       vol: '19π/30 ≈ 1.9897',
       tex: '$$V = 2\\pi\\int_0^1 (y + 0.5)\\,(\\sqrt{y} - y^2)\\,dy = \\frac{19\\pi}{30}$$'
     },
     'dx|x=1.5': {
-      method: 'Shells (Shifted)',
-      rel: 'Parallel (∥)',
+      method: v.mShellShift,
+      rel: v.relPar,
       vol: '7π/10 ≈ 2.1991',
       tex: '$$V = 2\\pi\\int_0^1 (1.5 - x)\\,(\\sqrt{x} - x^2)\\,dx = \\frac{7\\pi}{10}$$'
     },
     'dy|x=1.5': {
-      method: 'Washer (Shifted)',
-      rel: 'Perpendicular (⊥)',
+      method: v.mWasherShift,
+      rel: v.relPerp,
       vol: '7π/10 ≈ 2.1991',
       tex: '$$V = \\pi\\int_0^1 \\Big[(1.5 - y^2)^2 - (1.5 - \\sqrt{y})^2\\Big]\\,dy = \\frac{7\\pi}{10}$$'
     }
@@ -475,7 +468,6 @@ export function mountVolumeVisualizer(container, renderMath) {
     const pad = { l: 46, r: 28, t: 22, b: 34 };
     const { toX, toY } = drawGridAndAxes(ctx, w, h, pad, -0.3, 1.8, -0.7, 1.3, c);
 
-    // Fill bounded region between y = x^2 and y = sqrt(x)
     ctx.beginPath();
     for (let i = 0; i <= 80; i++) {
       const x = i / 80;
@@ -492,7 +484,6 @@ export function mountVolumeVisualizer(container, renderMath) {
     ctx.fillStyle = 'rgba(99, 102, 241, 0.20)';
     ctx.fill();
 
-    // Curve strokes
     ctx.strokeStyle = c.indigo;
     ctx.lineWidth = 2.2;
     ctx.beginPath();
@@ -512,7 +503,6 @@ export function mountVolumeVisualizer(container, renderMath) {
     }
     ctx.stroke();
 
-    // Draw Axis of Revolution
     ctx.save();
     ctx.setLineDash([7, 5]);
     ctx.strokeStyle = c.rose;
@@ -534,7 +524,6 @@ export function mountVolumeVisualizer(container, renderMath) {
     ctx.stroke();
     ctx.restore();
 
-    // Draw representative strip & radius indicator
     ctx.fillStyle = 'rgba(6, 182, 212, 0.65)';
     ctx.strokeStyle = c.cyan;
     ctx.lineWidth = 2;
@@ -547,7 +536,6 @@ export function mountVolumeVisualizer(container, renderMath) {
       ctx.fillRect(px - stripW / 2, toY(yHigh), stripW, toY(yLow) - toY(yHigh));
       ctx.strokeRect(px - stripW / 2, toY(yHigh), stripW, toY(yLow) - toY(yHigh));
 
-      // Show distance line to axis
       ctx.strokeStyle = c.amber;
       ctx.lineWidth = 1.8;
       if (axis.startsWith('x=')) {
@@ -560,7 +548,7 @@ export function mountVolumeVisualizer(container, renderMath) {
         ctx.fillStyle = c.amber;
         ctx.font = '600 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'center';
-        ctx.fillText('r (shell)', (toX(ax) + px) / 2, midY - 6);
+        ctx.fillText(v.canvasShellR, (toX(ax) + px) / 2, midY - 6);
       } else {
         const ay = axis === 'y=0' ? 0 : -0.5;
         ctx.beginPath();
@@ -592,7 +580,7 @@ export function mountVolumeVisualizer(container, renderMath) {
         ctx.fillStyle = c.amber;
         ctx.font = '600 11px "JetBrains Mono", monospace';
         ctx.textAlign = 'left';
-        ctx.fillText('r (shell)', midX + 6, (toY(ay) + py) / 2);
+        ctx.fillText(v.canvasShellR, midX + 6, (toY(ay) + py) / 2);
       } else {
         const ax = axis === 'x=0' ? 0 : 1.5;
         ctx.beginPath();
@@ -606,7 +594,6 @@ export function mountVolumeVisualizer(container, renderMath) {
       }
     }
 
-    // Legend labels
     ctx.font = '600 11px "Plus Jakarta Sans", sans-serif';
     ctx.textAlign = 'left';
     ctx.fillStyle = c.indigo;
@@ -614,9 +601,8 @@ export function mountVolumeVisualizer(container, renderMath) {
     ctx.fillStyle = c.emerald;
     ctx.fillText('y = x²', toX(0.70), toY(0.35));
     ctx.fillStyle = c.rose;
-    ctx.fillText(`Axis: ${axis}`, pad.l + 8, pad.t + 14);
+    ctx.fillText(`${v.canvasAxis}: ${axis}`, pad.l + 8, pad.t + 14);
 
-    // Update info & KaTeX formula
     const info = META[`${slice}|${axis}`];
     methodEl.textContent = info.method;
     relEl.textContent = info.rel;
@@ -635,51 +621,51 @@ export function mountVolumeVisualizer(container, renderMath) {
 // ============================================================================
 // 3. NEWTON'S LAW OF COOLING / EXPONENTIAL CURVE EXPLORER (Ch. 6.5)
 // ============================================================================
-export function mountCoolingVisualizer(container, renderMath) {
+export function mountCoolingVisualizer(container, renderMath, v) {
   container.innerHTML = `
     <div class="visualizer-card" data-viz="cooling">
       <div class="viz-header">
         <h3>
-          <span class="badge badge-emerald">Interactive Canvas</span>
-          Newton's Law of Cooling &amp; Exponential Curve Explorer
+          <span class="badge badge-emerald">${v.interactiveCanvas}</span>
+          ${v.coolTitle}
         </h3>
-        <span class="muted mono" style="font-size:0.76rem">Ch. 6.5 Asymptotic Behavior</span>
+        <span class="muted mono" style="font-size:0.76rem">${v.coolRef}</span>
       </div>
 
       <div class="viz-controls">
         <div class="control-group">
-          <label for="cv-t0"><span>Initial $T_0$ (°C)</span> <span id="cv-t0-val" class="mono">95</span></label>
+          <label for="cv-t0"><span>${v.initialT0}</span> <span id="cv-t0-val" class="mono">95</span></label>
           <input type="range" id="cv-t0" min="0" max="120" step="1" value="95">
         </div>
         <div class="control-group">
-          <label for="cv-tm"><span>Ambient $T_m$ (°C)</span> <span id="cv-tm-val" class="mono">25</span></label>
+          <label for="cv-tm"><span>${v.ambientTm}</span> <span id="cv-tm-val" class="mono">25</span></label>
           <input type="range" id="cv-tm" min="0" max="100" step="1" value="25">
         </div>
         <div class="control-group">
-          <label for="cv-k"><span>Rate Constant $k$</span> <span id="cv-k-val" class="mono">-0.10</span></label>
+          <label for="cv-k"><span>${v.rateK}</span> <span id="cv-k-val" class="mono">-0.10</span></label>
           <input type="range" id="cv-k" min="-0.35" max="-0.02" step="0.01" value="-0.10">
         </div>
       </div>
 
       <div class="viz-canvas-wrap">
-        <canvas class="viz-canvas" aria-label="Interactive Newton's Law of Cooling curve with horizontal asymptote"></canvas>
+        <canvas class="viz-canvas" aria-label="${v.coolTitle}"></canvas>
       </div>
 
       <div class="viz-readout-grid">
         <div class="viz-stat">
-          <div class="viz-stat-label">Behavior Mode</div>
+          <div class="viz-stat-label">${v.behaviorMode}</div>
           <div class="viz-stat-val" id="cv-mode" style="color:var(--cyan-text)">—</div>
         </div>
         <div class="viz-stat">
-          <div class="viz-stat-label">Initial Rate T'(0)</div>
+          <div class="viz-stat-label">${v.initialRate}</div>
           <div class="viz-stat-val" id="cv-rate" style="color:var(--amber-text)">—</div>
         </div>
         <div class="viz-stat">
-          <div class="viz-stat-label">Half-Gap Time t₁/₂</div>
+          <div class="viz-stat-label">${v.halfGap}</div>
           <div class="viz-stat-val" id="cv-half" style="color:var(--emerald-text)">—</div>
         </div>
         <div class="viz-stat">
-          <div class="viz-stat-label">Limit as t → ∞</div>
+          <div class="viz-stat-label">${v.limitInf}</div>
           <div class="viz-stat-val" id="cv-lim" style="color:var(--rose-text)">—</div>
         </div>
       </div>
@@ -720,7 +706,6 @@ export function mountCoolingVisualizer(container, renderMath) {
     const pad = { l: 46, r: 24, t: 22, b: 34 };
     const { toX, toY } = drawGridAndAxes(ctx, w, h, pad, 0, tMax, yMin, yMax, c);
 
-    // Horizontal asymptote T = Tm
     ctx.save();
     ctx.setLineDash([6, 5]);
     ctx.strokeStyle = c.rose;
@@ -734,9 +719,8 @@ export function mountCoolingVisualizer(container, renderMath) {
     ctx.fillStyle = c.rose;
     ctx.font = '600 11px "JetBrains Mono", monospace';
     ctx.textAlign = 'right';
-    ctx.fillText(`Asymptote T = ${Tm}°C`, w - pad.r - 6, toY(Tm) - 6);
+    ctx.fillText(`${v.asymptoteLabel} T = ${Tm}°C`, w - pad.r - 6, toY(Tm) - 6);
 
-    // Shaded gap between T(t) and asymptote
     ctx.beginPath();
     for (let i = 0; i <= 140; i++) {
       const t = (tMax * i) / 140;
@@ -751,7 +735,6 @@ export function mountCoolingVisualizer(container, renderMath) {
     ctx.fillStyle = diff >= 0 ? 'rgba(99, 102, 241, 0.16)' : 'rgba(6, 182, 212, 0.16)';
     ctx.fill();
 
-    // Main curve T(t)
     ctx.strokeStyle = diff >= 0 ? c.indigo : c.cyan;
     ctx.lineWidth = 2.8;
     ctx.beginPath();
@@ -764,7 +747,6 @@ export function mountCoolingVisualizer(container, renderMath) {
     }
     ctx.stroke();
 
-    // Half-gap time marker
     const tHalf = Math.log(2) / Math.abs(k);
     if (tHalf <= tMax && Math.abs(diff) > 0.5) {
       const yHalf = Tm + diff / 2;
@@ -786,19 +768,17 @@ export function mountCoolingVisualizer(container, renderMath) {
 
       ctx.font = '600 11px "JetBrains Mono", monospace';
       ctx.textAlign = 'left';
-      ctx.fillText(`t₁/₂ = ${tHalf.toFixed(1)}m (${yHalf.toFixed(1)}°C)`, hx + 8, hy - 6);
+      ctx.fillText(`t₁/₂ = ${tHalf.toFixed(1)}${v.unitMin} (${yHalf.toFixed(1)}°C)`, hx + 8, hy - 6);
     }
 
-    // Initial point T0
     ctx.fillStyle = c.amber;
     ctx.beginPath();
     ctx.arc(toX(0), toY(T0), 5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Readouts
-    modeEl.textContent = diff > 0 ? 'Cooling ↓' : diff < 0 ? 'Warming ↑' : 'Equilibrium';
-    rateEl.textContent = `${(k * diff).toFixed(2)} °C/min`;
-    halfEl.textContent = `${tHalf.toFixed(2)} min`;
+    modeEl.textContent = diff > 0 ? v.modeCooling : diff < 0 ? v.modeWarming : v.modeEq;
+    rateEl.textContent = `${(k * diff).toFixed(2)} ${v.unitPerMin}`;
+    halfEl.textContent = `${tHalf.toFixed(2)} ${v.unitMin}`;
     limEl.textContent = `${Tm} °C`;
 
     const signStr = diff >= 0 ? `+ ${diff}` : `- ${Math.abs(diff)}`;

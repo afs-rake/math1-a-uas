@@ -12,6 +12,10 @@
       const scheme = (saved === 'light' || saved === 'dark') ? saved : 'dark';
       document.querySelector('meta[name="color-scheme"]').content = scheme;
       document.documentElement.dataset.theme = scheme;
+      const savedLang = localStorage.getItem('ma1101_lang');
+      if (savedLang === 'id' || savedLang === 'en') {
+        document.documentElement.lang = savedLang;
+      }
     } catch (_) {
       document.documentElement.dataset.theme = 'dark';
     }
@@ -44,7 +48,7 @@
           <span class="brand-mark" aria-hidden="true">∫</span>
           <span class="brand-text">
             <strong>MA1101</strong>
-            <small>UAS Hub · Ch 3.8–6.6</small>
+            <small id="brand-sub">UAS Hub · Ch 3.8–6.6</small>
           </span>
         </a>
         <button type="button" id="sidebar-close-btn" class="icon-btn mobile-only" aria-label="Close navigation menu">
@@ -55,7 +59,7 @@
       <!-- Exam Readiness Progress -->
       <div class="readiness-box" aria-label="Exam readiness progress">
         <div class="readiness-top">
-          <span class="readiness-label">Exam Readiness</span>
+          <span class="readiness-label" id="readiness-label">Exam Readiness</span>
           <span id="readiness-percent" class="readiness-pct mono">0%</span>
         </div>
         <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="readiness-bar-track">
@@ -71,16 +75,16 @@
       <div class="sidebar-quick-links">
         <a href="#overview" class="nav-pill" data-route="overview">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-          <span>Dashboard &amp; Roadmap</span>
+          <span id="nav-dashboard-label">Dashboard &amp; Roadmap</span>
         </a>
         <a href="#decisions" class="nav-pill" data-route="decisions">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v12"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>
-          <span>Decision Matrices</span>
+          <span id="nav-decisions-label">Decision Matrices</span>
           <span class="badge badge-cyan">4</span>
         </a>
         <a href="#panic-sheet" class="nav-pill" data-route="panic-sheet">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-          <span>My Panic Sheet</span>
+          <span id="nav-panic-label">My Panic Sheet</span>
           <span id="sidebar-bookmark-count" class="badge badge-amber">0</span>
         </a>
       </div>
@@ -89,7 +93,7 @@
       <nav id="syllabus-nav" class="syllabus-nav" aria-label="Chapters 3.8 through 6.6"></nav>
 
       <div class="sidebar-footer">
-        <p class="textbook-ref">Varberg · Purcell · Rigdon<br><span class="muted">Calculus, 9th Edition</span></p>
+        <p class="textbook-ref">Varberg · Purcell · Rigdon<br><span class="muted" id="textbook-edition">Calculus, 9th Edition</span></p>
       </div>
     </aside>
 
@@ -104,7 +108,7 @@
 
           <button type="button" id="search-trigger-btn" class="search-trigger" aria-label="Open command palette search">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
-            <span class="search-placeholder">Search formulas, theorems, traps…</span>
+            <span class="search-placeholder" id="search-placeholder">Search formulas, theorems, traps…</span>
             <kbd class="kbd" id="search-kbd">⌘K</kbd>
           </button>
         </div>
@@ -113,22 +117,27 @@
         <nav class="mode-switcher" aria-label="View mode switcher">
           <button type="button" class="mode-btn" data-mode="study" aria-pressed="true">
             <span class="mode-dot dot-indigo" aria-hidden="true"></span>
-            <span>Study</span>
+            <span id="mode-study-label">Study</span>
           </button>
           <button type="button" class="mode-btn" data-mode="cram" aria-pressed="false">
             <span class="mode-dot dot-cyan" aria-hidden="true"></span>
-            <span>Cram Sheet</span>
+            <span id="mode-cram-label">Cram Sheet</span>
           </button>
           <button type="button" class="mode-btn" data-mode="practice" aria-pressed="false">
             <span class="mode-dot dot-emerald" aria-hidden="true"></span>
-            <span>Mock UAS</span>
+            <span id="mode-practice-label">Mock UAS</span>
           </button>
         </nav>
 
         <div class="topbar-right">
+          <div class="lang-switcher" role="group" aria-label="Language switcher">
+            <button type="button" class="lang-btn" data-lang="en" aria-pressed="true" title="Switch to English">EN</button>
+            <button type="button" class="lang-btn" data-lang="id" aria-pressed="false" title="Ubah ke Bahasa Indonesia">ID</button>
+          </div>
+
           <button type="button" id="print-btn" class="action-btn" title="Export current cheat sheet to PDF / Print">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span class="desktop-label">Print PDF</span>
+            <span class="desktop-label" id="print-label">Print PDF</span>
           </button>
 
           <button type="button" id="theme-toggle-btn" class="icon-btn theme-toggle" aria-label="Toggle color theme" title="Toggle Dark / Light Mode">
@@ -161,17 +170,17 @@
         <button type="button" id="cmd-close-btn" class="kbd-btn" aria-label="Close search">ESC</button>
       </div>
       <div class="cmd-filters" id="cmd-filters" aria-label="Filter search results">
-        <button type="button" class="chip active" data-filter="all">All</button>
-        <button type="button" class="chip" data-filter="section">Sections</button>
-        <button type="button" class="chip" data-filter="formula">Formulas</button>
-        <button type="button" class="chip" data-filter="theorem">Theorems</button>
-        <button type="button" class="chip" data-filter="trap">Exam Traps</button>
+        <button type="button" class="chip active" data-filter="all" id="cmd-f-all">All</button>
+        <button type="button" class="chip" data-filter="section" id="cmd-f-section">Sections</button>
+        <button type="button" class="chip" data-filter="formula" id="cmd-f-formula">Formulas</button>
+        <button type="button" class="chip" data-filter="theorem" id="cmd-f-theorem">Theorems</button>
+        <button type="button" class="chip" data-filter="trap" id="cmd-f-trap">Exam Traps</button>
       </div>
       <div id="cmd-results" class="cmd-results" role="listbox" aria-label="Search results"></div>
       <div class="cmd-footer">
-        <span><kbd class="kbd-sm">↑</kbd><kbd class="kbd-sm">↓</kbd> Navigate</span>
-        <span><kbd class="kbd-sm">↵</kbd> Open</span>
-        <span><kbd class="kbd-sm">ESC</kbd> Close</span>
+        <span><kbd class="kbd-sm">↑</kbd><kbd class="kbd-sm">↓</kbd> <span id="cmd-foot-nav">Navigate</span></span>
+        <span><kbd class="kbd-sm">↵</kbd> <span id="cmd-foot-open">Open</span></span>
+        <span><kbd class="kbd-sm">ESC</kbd> <span id="cmd-foot-close">Close</span></span>
       </div>
     </div>
   </dialog>
